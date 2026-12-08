@@ -6,38 +6,57 @@
 int main() {
     srand(time(NULL));
     struct Wordle g;
+    int choice;
 
-    if (!init_game(&g)) return 1;
+    g.wins = 0;
+    g.streak = 0;
+    load_stats(&g);
 
-    char guess[64];
-    for (int step = 1; step <= 6; step++) {
-        printf("\nПопытка %d/6: ", step);
-        scanf("%63s", guess);
+    do {
+        print_menu();
+        scanf("%d", &choice);
+        while (getchar() != '\n');
 
-        if (!is_valid(guess)) {
-            printf("Ошибка: нужно слово из 5 маленьких русских букв!\n");
-            step--;
-            continue;
+        if (choice == 1) {
+            if (!init_game(&g)) continue;
+
+            char guess[64];
+            int win = 0;
+
+            for (int step = 1; step <= 6; step++) {
+                printf("\nПопытка %d/6: ", step);
+                scanf("%63s", guess);
+
+                if (!is_valid(guess)) {
+                    printf("Ошибка: нужно слово из 5 маленьких русских букв!\n");
+                    step--;
+                    continue;
+                }
+
+                win = check_word(&g, guess);
+                print_grid(&g, guess);
+
+                if (win) {
+                    printf("Ура! Вы угадали слово!\n");
+                    break;
+                }
+            }
+
+            if (!win) {
+                printf("Вы проиграли! Было загадано слово: %s\n", g.secret);
+            }
+
+            update_stats(&g, win);
+
+        } else if (choice == 2) {
+            printf("\n--- СТАТИСТИКА ---\n");
+            printf("Побед всего: %d\n", g.wins);
+            printf("Текущая серия: %d\n", g.streak);
+            printf("------------------\n");
         }
 
-        int win = check_word(&g, guess);
+    } while (choice != 3);
 
-        for (int i = 0; i < 5; i++) {
-            char b1 = guess[i * 2];
-            char b2 = guess[i * 2 + 1];
-
-            if (g.status[i] == 2) printf("[%c%c] ", b1, b2);
-            else if (g.status[i] == 1) printf("(%c%c) ", b1, b2);
-            else printf(" %c%c  ", b1, b2);
-        }
-        printf("\n");
-
-        if (win) {
-            printf("Угадал!\n");
-            return 0;
-        }
-    }
-
-    printf("Проиграл! Было слово: %s\n", g.secret);
+    printf("До свидания!\n");
     return 0;
 }

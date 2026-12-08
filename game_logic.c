@@ -6,7 +6,7 @@ int check_word(struct Wordle *g, char *guess) {
     int win = 1;
 
     for (int i = 0; i < 5; i++) {
-        if (strncmp(&guess[i * 2], &g->secret[i * 2], 2) == 0) {
+        if (guess[i * 2] == g->secret[i * 2] && guess[i * 2 + 1] == g->secret[i * 2 + 1]) {
             g->status[i] = 2;
             used[i] = 1;
         } else {
@@ -19,7 +19,7 @@ int check_word(struct Wordle *g, char *guess) {
         if (g->status[i] == 2) continue;
 
         for (int j = 0; j < 5; j++) {
-            if (!used[j] && strncmp(&guess[i * 2], &g->secret[j * 2], 2) == 0) {
+            if (!used[j] && guess[i * 2] == g->secret[j * 2] && guess[i * 2 + 1] == g->secret[j * 2 + 1]) {
                 g->status[i] = 1;
                 used[j] = 1;
                 break;
