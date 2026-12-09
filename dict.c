@@ -29,13 +29,11 @@ int init_game(struct Wordle *g) {
 
     while (fscanf(f, "%63s", buf) == 1) {
         int len = strlen(buf);
-        // Убираем символы переноса строки, если они есть
         while (len > 0 && (buf[len - 1] == '\r' || buf[len - 1] == '\n')) {
             buf[len - 1] = '\0';
             len--;
         }
 
-        // Проверяем, что слово валидное и длина ровно 10 байт (5 русских букв)
         if (len == 10 && is_valid(buf) && g->count < 100) {
             strncpy(g->dict[g->count], buf, 10);
             g->dict[g->count][10] = '\0';
